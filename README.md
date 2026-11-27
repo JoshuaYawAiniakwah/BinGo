@@ -20,29 +20,22 @@ Residents request a pickup and negotiate a price. The nearest online collector a
 
 ## Getting started (server)
 
+You need Node.js and a MongoDB database (local MongoDB or Atlas).
+
 ```bash
-cd server
-npm init -y
-npm i express mongoose cors dotenv bcrypt jsonwebtoken zod
-npm i -D nodemon
+git clone https://github.com/JoshuaYawAiniakwah/BinGo.git
+cd BinGo/server
+npm install
 cp .env.example .env    # then fill in your values
 npm run dev
 ```
 
-Add these to the `scripts` section of `server/package.json`:
-
-```json
-"dev": "nodemon src/index.js",
-"start": "node src/index.js"
-```
-
 Check it works at `http://localhost:4000/health`.
-
 ## Roadmap
 
 - [x] Project brief, user stories, data model
-- [ ] Auth (signup, login)
-- [ ] Collector profile and availability
+- [x] Auth (signup, login)
+- [x] Collector profile and availability
 - [ ] Pickup requests
 - [ ] Negotiation and dispatch
 - [ ] Live tracking and completion
