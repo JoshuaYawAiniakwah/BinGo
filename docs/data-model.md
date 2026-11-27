@@ -29,6 +29,7 @@
 | `loadSize` | `small`, `half`, `full`, `extra_large` (measured against a tricycle load) |
 | `location` | GeoJSON point, plus `address` text |
 | `notes` | Optional |
+| `offeredPrice` | Resident's opening offer, in pesewas |
 | `status` | See status flow below |
 | `agreedPrice` | Empty until locked, stored in pesewas |
 | `paymentMethod` | `cash` for now |
@@ -74,3 +75,4 @@ A request can also become `cancelled` before `arrived`. The server enforces this
 - **Offers are separate records.** This keeps the full negotiation history, makes the 3-round cap easy to enforce, and lets dispatch remember which collectors were already asked.
 - **Prices are whole numbers in pesewas** (GH₵12.50 is stored as 1250) to avoid decimal rounding bugs.
 - **Locations are GeoJSON points with a `2dsphere` index**, so "online collectors within 3 km" is a single query.
+- **The opening offer lives on the request.** An Offer needs a collector, but at request time no collector is chosen yet. So the resident's first price is stored on the request as `offeredPrice`, and Offer records are created when the request is sent to a specific collector.
