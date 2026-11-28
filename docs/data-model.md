@@ -34,7 +34,7 @@
 | `agreedPrice` | Empty until locked, stored in pesewas |
 | `paymentMethod` | `cash` for now |
 | `paymentStatus` | `unpaid` or `paid` |
-| timestamps | created, accepted, completed |
+| timestamps | created, accepted, on the way, arrived, collected, paid, completed, cancelled |
 
 ### Offer (one per negotiation step)
 | Field | Notes |

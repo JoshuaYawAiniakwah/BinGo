@@ -10,4 +10,13 @@ const createRequestSchema = z.object({
   offeredPrice: z.number().int().positive().max(100000),
 });
 
-module.exports = { createRequestSchema };
+const statusUpdateSchema = z.object({
+  status: z.enum(['on_the_way', 'arrived', 'collected']),
+});
+
+const ratingSchema = z.object({
+  score: z.number().int().min(1).max(5),
+  comment: z.string().trim().max(300).optional(),
+});
+
+module.exports = { createRequestSchema, statusUpdateSchema, ratingSchema };
