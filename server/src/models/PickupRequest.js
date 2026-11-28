@@ -9,6 +9,7 @@ const STATUSES = [
   'collected',
   'completed',
   'cancelled',
+  'no_collectors_found',
 ];
 // A request in any of these states still "counts" as the resident's current request.
 const ACTIVE_STATUSES = ['searching', 'accepted', 'on_the_way', 'arrived', 'collected'];

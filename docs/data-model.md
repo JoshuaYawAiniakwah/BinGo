@@ -45,6 +45,7 @@
 | `offeredBy` | `resident` or `collector` |
 | `price` | In pesewas |
 | `status` | `pending`, `accepted`, `declined`, `countered`, `expired` |
+| `expiresAt` | When the offer lapses if unanswered |
 | `createdAt` | |
 
 ### Rating
@@ -67,7 +68,7 @@ Unique per request and rater.
 
 `searching` → `accepted` → `on_the_way` → `arrived` → `collected` → `completed`
 
-A request can also become `cancelled` before `arrived`. The server enforces this order and rejects invalid jumps.
+A request can also become `cancelled` before `arrived`, or `no_collectors_found` when dispatch runs out of collectors. The server enforces this order and rejects invalid jumps.
 
 ## Design decisions
 
