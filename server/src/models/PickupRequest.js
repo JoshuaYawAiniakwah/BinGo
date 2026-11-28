@@ -39,8 +39,12 @@ const pickupRequestSchema = new mongoose.Schema(
     paymentMethod: { type: String, enum: ['cash'], default: 'cash' },
     paymentStatus: { type: String, enum: ['unpaid', 'paid'], default: 'unpaid' },
     acceptedAt: Date,
+    onTheWayAt: Date,
+    arrivedAt: Date,
+    collectedAt: Date,
     completedAt: Date,
     cancelledAt: Date,
+    paidAt: Date,
   },
   { timestamps: true }
 );

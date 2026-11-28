@@ -6,9 +6,16 @@ const {
   CANCELLABLE_STATUSES,
 } = require('../models/PickupRequest');
 const Offer = require('../models/Offer');
+const Rating = require('../models/Rating');
+const CollectorProfile = require('../models/CollectorProfile');
 const { requireAuth, requireRole } = require('../middleware/auth');
-const { createRequestSchema } = require('../validators/request');
+const {
+  createRequestSchema,
+  statusUpdateSchema,
+  ratingSchema,
+} = require('../validators/request');
 const { dispatchRequest } = require('../services/dispatch');
+const { refreshCollectorRating } = require('../services/ratings');
 
 const router = express.Router();
 router.use(requireAuth);
@@ -101,6 +108,166 @@ router.post('/:id/cancel', requireRole('resident'), async (req, res) => {
   // Any offer still waiting for an answer is now void
   await Offer.updateMany({ request: request._id, status: 'pending' }, { status: 'expired' });
   res.json({ request });
+});
+
+// ---- Pickup lifecycle -------------------------------------------------------
+
+// The only legal order: accepted -> on_the_way -> arrived -> collected -> completed
+const PREVIOUS_STATUS = { on_the_way: 'accepted', arrived: 'on_the_way', collected: 'arrived' };
+const STATUS_TIME_FIELD = {
+  on_the_way: 'onTheWayAt',
+  arrived: 'arrivedAt',
+  collected: 'collectedAt',
+};
+
+// After a conditional update fails: 404 if the request isn't theirs, otherwise 409
+async function notFoundOrConflict(res, id, ownerFilter, conflictMessage) {
+  const exists = await PickupRequest.exists({ _id: id, ...ownerFilter });
+  if (!exists) return res.status(404).json({ error: 'Request not found' });
+  return res.status(409).json({ error: conflictMessage });
+}
+
+// US-11 / US-12: the collector moves the job forward one step at a time
+router.post('/:id/status', requireRole('collector'), async (req, res) => {
+  if (!mongoose.isValidObjectId(req.params.id)) {
+    return res.status(404).json({ error: 'Request not found' });
+  }
+  const parsed = statusUpdateSchema.safeParse(req.body);
+  if (!parsed.success) {
+    return res.status(400).json({ errors: parsed.error.flatten().fieldErrors });
+  }
+  const { status } = parsed.data;
+
+  // The filter only matches if the request is in the one status that may lead here
+  const request = await PickupRequest.findOneAndUpdate(
+    { _id: req.params.id, collector: req.user.id, status: PREVIOUS_STATUS[status] },
+    { status, [STATUS_TIME_FIELD[status]]: new Date() },
+    { new: true }
+  );
+  if (!request) {
+    return notFoundOrConflict(
+      res,
+      req.params.id,
+      { collector: req.user.id },
+      `This request cannot move to ${status} from its current status`
+    );
+  }
+  res.json({ request });
+});
+
+// Cash: the collector records that they were paid
+router.post('/:id/payment', requireRole('collector'), async (req, res) => {
+  if (!mongoose.isValidObjectId(req.params.id)) {
+    return res.status(404).json({ error: 'Request not found' });
+  }
+  const request = await PickupRequest.findOneAndUpdate(
+    {
+      _id: req.params.id,
+      collector: req.user.id,
+      status: { $in: ['collected', 'completed'] },
+      paymentStatus: 'unpaid',
+    },
+    { paymentStatus: 'paid', paidAt: new Date() },
+    { new: true }
+  );
+  if (!request) {
+    return notFoundOrConflict(
+      res,
+      req.params.id,
+      { collector: req.user.id },
+      'Payment can only be recorded after collection, and only once'
+    );
+  }
+  res.json({ request });
+});
+
+// US-12: the resident confirms the waste was collected, which closes the job
+router.post('/:id/confirm', requireRole('resident'), async (req, res) => {
+  if (!mongoose.isValidObjectId(req.params.id)) {
+    return res.status(404).json({ error: 'Request not found' });
+  }
+  const request = await PickupRequest.findOneAndUpdate(
+    { _id: req.params.id, resident: req.user.id, status: 'collected' },
+    { status: 'completed', completedAt: new Date() },
+    { new: true }
+  );
+  if (!request) {
+    return notFoundOrConflict(
+      res,
+      req.params.id,
+      { resident: req.user.id },
+      'You can only confirm a request after the collector marks it collected'
+    );
+  }
+  res.json({ request });
+});
+
+// US-11: where is my collector? (polling for now; Socket.io comes later)
+router.get('/:id/tracking', requireRole('resident'), async (req, res) => {
+  if (!mongoose.isValidObjectId(req.params.id)) {
+    return res.status(404).json({ error: 'Request not found' });
+  }
+  const request = await PickupRequest.findOne({ _id: req.params.id, resident: req.user.id });
+  if (!request) return res.status(404).json({ error: 'Request not found' });
+
+  const trackable = ['accepted', 'on_the_way', 'arrived'];
+  if (!request.collector || !trackable.includes(request.status)) {
+    return res.status(409).json({ error: 'Tracking is not available for this request' });
+  }
+  const profile = await CollectorProfile.findOne(
+    { user: request.collector },
+    'location locationUpdatedAt vehicleType'
+  );
+  res.json({
+    status: request.status,
+    collector: {
+      location: profile ? profile.location : null,
+      locationUpdatedAt: profile ? profile.locationUpdatedAt : null,
+      vehicleType: profile ? profile.vehicleType : null,
+    },
+  });
+});
+
+// US-14: after a completed pickup, each side can rate the other once
+router.post('/:id/rating', async (req, res) => {
+  if (!mongoose.isValidObjectId(req.params.id)) {
+    return res.status(404).json({ error: 'Request not found' });
+  }
+  const parsed = ratingSchema.safeParse(req.body);
+  if (!parsed.success) {
+    return res.status(400).json({ errors: parsed.error.flatten().fieldErrors });
+  }
+
+  const request = await PickupRequest.findById(req.params.id);
+  const isResident = request && String(request.resident) === req.user.id;
+  const isCollector =
+    request && request.collector && String(request.collector) === req.user.id;
+  if (!isResident && !isCollector) {
+    return res.status(404).json({ error: 'Request not found' });
+  }
+  if (request.status !== 'completed') {
+    return res.status(409).json({ error: 'You can only rate a completed pickup' });
+  }
+
+  const to = isResident ? request.collector : request.resident;
+  let rating;
+  try {
+    rating = await Rating.create({
+      request: request._id,
+      from: req.user.id,
+      to,
+      score: parsed.data.score,
+      comment: parsed.data.comment,
+    });
+  } catch (err) {
+    if (err.code === 11000) {
+      return res.status(409).json({ error: 'You already rated this pickup' });
+    }
+    throw err;
+  }
+
+  if (isResident) await refreshCollectorRating(to);
+  res.status(201).json({ rating });
 });
 
 module.exports = router;
