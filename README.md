@@ -37,7 +37,7 @@ Check it works at `http://localhost:4000/health`.
 - [x] Auth (signup, login)
 - [x] Collector profile and availability
 - [ ] Pickup requests
-- [ ] Negotiation and dispatch
+- [x] Negotiation and dispatch
 - [ ] Live tracking and completion
 - [ ] Ratings and history
 - [ ] Mobile app
