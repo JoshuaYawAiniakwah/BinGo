@@ -36,9 +36,10 @@ Check it works at `http://localhost:4000/health`.
 - [x] Project brief, user stories, data model
 - [x] Auth (signup, login)
 - [x] Collector profile and availability
-- [ ] Pickup requests
+- [x] Pickup requests
 - [x] Negotiation and dispatch
-- [x] Live tracking and completion
-- [x] Ratings and history
+- [x] Pickup lifecycle, cash payment, and ratings
+- [ ] Automated tests
+- [ ] Real-time updates (Socket.io)
 - [ ] Mobile app
-- [ ] Tests, deployment, demo
+- [ ] Deployment and demo
