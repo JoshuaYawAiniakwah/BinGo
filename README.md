@@ -30,6 +30,18 @@ cp .env.example .env    # then fill in your values
 npm run dev
 ```
 
+
+## Running the tests
+
+Needs a local MongoDB. Tests use their own `bingo_test` database and never touch your development data.
+
+```bash
+cd server
+npm test
+```
+
+`npm test` runs Jest with `--experimental-vm-modules`. The MongoDB driver (7.6 and later) loads a Node module with a dynamic `import()` that Jest's sandbox rejects without that flag, which otherwise makes the database handshake fail.
+
 Check it works at `http://localhost:4000/health`.
 ## Roadmap
 
