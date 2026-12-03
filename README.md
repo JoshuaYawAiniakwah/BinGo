@@ -4,7 +4,7 @@ On-demand waste collection, like Uber or Bolt, but for waste.
 
 Residents request a pickup and negotiate a price. The nearest online collector accepts, and the resident tracks them live.
 
-**Status:** In development (portfolio project, starting in Takoradi, Ghana)
+**Status:** Backend complete, with 37 automated tests. Mobile App next.
 
 ## Documentation
 
@@ -39,7 +39,7 @@ Check it works at `http://localhost:4000/health`.
 - [x] Pickup requests
 - [x] Negotiation and dispatch
 - [x] Pickup lifecycle, cash payment, and ratings
-- [ ] Automated tests
+- [x] Automated tests
 - [ ] Real-time updates (Socket.io)
 - [ ] Mobile app
 - [ ] Deployment and demo

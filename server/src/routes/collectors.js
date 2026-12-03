@@ -26,7 +26,7 @@ router.put('/me/profile', requireRole('collector'), async (req, res) => {
   const profile = await CollectorProfile.findOneAndUpdate(
     { user: req.user.id },
     { $set: parsed.data },
-    { upsert: true, new: true, setDefaultsOnInsert: true }
+    { upsert: true, returnDocument: 'after', setDefaultsOnInsert: true }
   );
   res.json({ profile });
 });

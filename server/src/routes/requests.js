@@ -99,7 +99,7 @@ router.post('/:id/cancel', requireRole('resident'), async (req, res) => {
   const request = await PickupRequest.findOneAndUpdate(
     { _id: existing._id, status: { $in: CANCELLABLE_STATUSES } },
     { status: 'cancelled', cancelledAt: new Date() },
-    { new: true }
+    { returnDocument: 'after' }
   );
   if (!request) {
     return res.status(409).json({ error: 'This request can no longer be cancelled' });
@@ -142,7 +142,7 @@ router.post('/:id/status', requireRole('collector'), async (req, res) => {
   const request = await PickupRequest.findOneAndUpdate(
     { _id: req.params.id, collector: req.user.id, status: PREVIOUS_STATUS[status] },
     { status, [STATUS_TIME_FIELD[status]]: new Date() },
-    { new: true }
+    { returnDocument: 'after' }
   );
   if (!request) {
     return notFoundOrConflict(
@@ -168,7 +168,7 @@ router.post('/:id/payment', requireRole('collector'), async (req, res) => {
       paymentStatus: 'unpaid',
     },
     { paymentStatus: 'paid', paidAt: new Date() },
-    { new: true }
+    { returnDocument: 'after' }
   );
   if (!request) {
     return notFoundOrConflict(
@@ -189,7 +189,7 @@ router.post('/:id/confirm', requireRole('resident'), async (req, res) => {
   const request = await PickupRequest.findOneAndUpdate(
     { _id: req.params.id, resident: req.user.id, status: 'collected' },
     { status: 'completed', completedAt: new Date() },
-    { new: true }
+    { returnDocument: 'after' }
   );
   if (!request) {
     return notFoundOrConflict(
