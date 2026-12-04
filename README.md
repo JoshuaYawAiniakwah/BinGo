@@ -4,7 +4,7 @@ On-demand waste collection, like Uber or Bolt, but for waste.
 
 Residents request a pickup and negotiate a price. The nearest online collector accepts, and the resident follows them as they come.
 
-**Status:** Backend complete and tested. Mobile app next. (Portfolio project, starting in Takoradi, Ghana.)
+**Status:** Backend complete, with 37 automated tests. Mobile app next. (Portfolio project, starting in Takoradi, Ghana.)
 
 ## Why this exists
 
@@ -18,6 +18,7 @@ In Takoradi, waste collectors mostly work by word of mouth and agree prices in p
 - **Price negotiation:** offer and counter-offer for up to 3 rounds, and the agreed price is locked before pickup
 - **Pickup lifecycle:** accepted, on the way, arrived, collected, completed, with the server rejecting skipped steps
 - Cash payment recording, collector tracking, and ratings in both directions
+
 
 ## Documentation
 
@@ -85,7 +86,7 @@ Prices are whole numbers in pesewas (GH₵12.50 is `1250`).
 - [x] Pickup requests
 - [x] Negotiation and dispatch
 - [x] Pickup lifecycle, cash payment, and ratings
-- [ ] Automated tests
+- [x] Automated tests
 - [ ] Real-time updates (Socket.io)
 - [ ] Mobile app
 - [ ] Deployment and demo

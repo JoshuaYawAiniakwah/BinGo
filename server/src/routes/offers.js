@@ -48,7 +48,7 @@ function claimOffer(offerId, newStatus) {
   return Offer.findOneAndUpdate(
     { _id: offerId, status: 'pending', expiresAt: { $gt: new Date() } },
     { status: newStatus },
-    { new: true }
+    { returnDocument: 'after' }
   );
 }
 
@@ -97,7 +97,7 @@ router.post('/:id/accept', async (req, res) => {
       agreedPrice: offer.price,
       acceptedAt: new Date(),
     },
-    { new: true }
+    { returnDocument: 'after' }
   );
   if (!updated) {
     // The request was cancelled at the same moment
