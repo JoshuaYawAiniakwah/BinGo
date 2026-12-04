@@ -1,5 +1,7 @@
 # BinGo
 
+![Tests](https://github.com/JoshuaYawAiniakwah/BinGo/actions/workflows/test.yml/badge.svg)
+
 On-demand waste collection, like Uber or Bolt, but for waste.
 
 Residents request a pickup and negotiate a price. The nearest online collector accepts, and the resident follows them as they come.
