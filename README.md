@@ -18,7 +18,7 @@ In Takoradi, waste collectors mostly work by word of mouth and agree prices in p
 - **Price negotiation:** offer and counter-offer for up to 3 rounds, and the agreed price is locked before pickup
 - **Pickup lifecycle:** accepted, on the way, arrived, collected, completed, with the server rejecting skipped steps
 - Cash payment recording, collector tracking, and ratings in both directions
->>>>>>> main
+
 
 ## Documentation
 
