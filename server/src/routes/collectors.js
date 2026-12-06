@@ -1,5 +1,7 @@
 const express = require('express');
 const CollectorProfile = require('../models/CollectorProfile');
+const { PickupRequest, TRACKABLE_STATUSES } = require('../models/PickupRequest');
+const { notifyCollectorLocation } = require('../services/notify');
 const { requireAuth, requireRole } = require('../middleware/auth');
 const {
   profileSchema,
@@ -71,6 +73,13 @@ router.put('/me/location', requireRole('collector'), async (req, res) => {
   profile.location = toPoint(parsed.data);
   profile.locationUpdatedAt = new Date();
   await profile.save();
+
+  // If this collector is on a job, tell that resident where they are
+  const job = await PickupRequest.findOne(
+    { collector: req.user.id, status: { $in: TRACKABLE_STATUSES } },
+    'resident'
+  );
+  if (job) notifyCollectorLocation(job, parsed.data);
   res.json({ profile });
 });
 
