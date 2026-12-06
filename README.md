@@ -88,5 +88,6 @@ Prices are whole numbers in pesewas (GH₵12.50 is `1250`).
 - [x] Pickup lifecycle, cash payment, and ratings
 - [x] Automated tests
 - [ ] Real-time updates (Socket.io)
+- [ ] - [ ] CI with GitHub Actions (workflow is written in `.github/workflows/test.yml`, waiting on an account billing issue)
 - [ ] Mobile app
 - [ ] Deployment and demo
