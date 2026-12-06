@@ -84,32 +84,4 @@ Prices are whole numbers in pesewas (GH₵12.50 is `1250`).
 Clients connect with the same login token as the REST API. Every action still goes through a REST endpoint, and sockets only send notifications, so a client that misses an event can recover by fetching the data again.
 
 | Event | Sent to |
-|---|---|
-| `offer:new` | the collector an offer is for |
-| `offer:updated` | the other side of a counter-offer |
-| `offer:expired` | whoever should have answered an offer that lapsed |
-| `request:updated` | resident and collector, on any status or price change |
-| `collector:location` | the resident, while their collector is on the way |
-
-To watch a user's events in the terminal while you try the API:
-
-```bash
-cd server
-node scripts/listen.js <phone> <password>
-```
-
-Details and payloads are in [docs/realtime.md](docs/realtime.md).
-
-## Roadmap
-
-- [x] Project brief, user stories, data model
-- [x] Auth (signup, login)
-- [x] Collector profile and availability
-- [x] Pickup requests
-- [x] Negotiation and dispatch
-- [x] Pickup lifecycle, cash payment, and ratings
-- [x] Automated tests
-- [x] Real-time updates (Socket.io)
-- [ ] Deployment and demo
-- [ ] Mobile app
-- [ ] CI with GitHub Actions (the workflow is written in `.github/workflows/test.yml`, waiting on an account billing issue)
+|---|
