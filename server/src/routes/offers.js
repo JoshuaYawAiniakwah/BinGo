@@ -4,6 +4,7 @@ const Offer = require('../models/Offer');
 const { PickupRequest } = require('../models/PickupRequest');
 const { requireAuth, requireRole } = require('../middleware/auth');
 const { counterSchema } = require('../validators/offer');
+const { notifyCounter, notifyRequestUpdated } = require('../services/notify');
 const {
   dispatchRequest,
   MAX_ROUNDS,
@@ -104,6 +105,7 @@ router.post('/:id/accept', async (req, res) => {
     await Offer.updateOne({ _id: offer._id }, { status: 'expired' });
     return res.status(409).json({ error: 'This request is no longer available' });
   }
+  notifyRequestUpdated(updated);
   res.json({ request: updated });
 });
 
@@ -149,6 +151,7 @@ router.post('/:id/counter', async (req, res) => {
     price: parsed.data.price,
     expiresAt: new Date(Date.now() + ttl),
   });
+  notifyCounter(counter, request);
   res.status(201).json({ offer: counter });
 });
 

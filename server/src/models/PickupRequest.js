@@ -15,6 +15,8 @@ const STATUSES = [
 const ACTIVE_STATUSES = ['searching', 'accepted', 'on_the_way', 'arrived', 'collected'];
 // The resident may cancel until the collector arrives.
 const CANCELLABLE_STATUSES = ['searching', 'accepted', 'on_the_way'];
+// While a job is in one of these states, the resident can see the collector move.
+const TRACKABLE_STATUSES = ['accepted', 'on_the_way', 'arrived'];
 
 const pickupRequestSchema = new mongoose.Schema(
   {
@@ -50,7 +52,16 @@ const pickupRequestSchema = new mongoose.Schema(
 );
 
 pickupRequestSchema.index({ location: '2dsphere' });
+// Finds a collector's current job quickly
+pickupRequestSchema.index({ collector: 1, status: 1 });
 
 const PickupRequest = mongoose.model('PickupRequest', pickupRequestSchema);
 
-module.exports = { PickupRequest, LOAD_SIZES, STATUSES, ACTIVE_STATUSES, CANCELLABLE_STATUSES };
+module.exports = {
+  PickupRequest,
+  LOAD_SIZES,
+  STATUSES,
+  ACTIVE_STATUSES,
+  CANCELLABLE_STATUSES,
+  TRACKABLE_STATUSES,
+};

@@ -1,6 +1,7 @@
 const { PickupRequest } = require('../models/PickupRequest');
 const Offer = require('../models/Offer');
 const { findNearbyCollectors } = require('./collectors');
+const { notifyNewOffer, notifyOfferExpired, notifyRequestUpdated } = require('./notify');
 
 const SEARCH_RADIUS_METERS = 5000;
 const COLLECTOR_TTL_MS = 20 * 1000; // time a collector has to answer
@@ -33,14 +34,16 @@ async function dispatchRequest(requestId) {
 
   if (candidates.length === 0) {
     // Conditional update: don't overwrite a request that was cancelled meanwhile
-    await PickupRequest.findOneAndUpdate(
+    const updated = await PickupRequest.findOneAndUpdate(
       { _id: request._id, status: 'searching' },
-      { status: 'no_collectors_found' }
+      { status: 'no_collectors_found' },
+      { returnDocument: 'after' }
     );
+    if (updated) notifyRequestUpdated(updated);
     return null;
   }
 
-  return Offer.create({
+  const offer = await Offer.create({
     request: request._id,
     collector: candidates[0].user._id,
     round: 1,
@@ -48,6 +51,8 @@ async function dispatchRequest(requestId) {
     price: request.offeredPrice, // every new collector sees the resident's opening offer
     expiresAt: new Date(Date.now() + COLLECTOR_TTL_MS),
   });
+  notifyNewOffer(offer, request);
+  return offer;
 }
 
 /**
@@ -66,7 +71,11 @@ async function sweepExpiredOffers() {
       { _id: offer._id, status: 'pending' },
       { status: 'expired' }
     );
-    if (claimed) await dispatchRequest(offer.request);
+    if (claimed) {
+      const request = await PickupRequest.findById(offer.request);
+      if (request) notifyOfferExpired(claimed, request);
+      await dispatchRequest(offer.request);
+    }
   }
 }
 

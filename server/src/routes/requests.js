@@ -16,6 +16,7 @@ const {
 } = require('../validators/request');
 const { dispatchRequest } = require('../services/dispatch');
 const { refreshCollectorRating } = require('../services/ratings');
+const { notifyRequestUpdated, notifyOfferExpired } = require('../services/notify');
 
 const router = express.Router();
 router.use(requireAuth);
@@ -106,7 +107,10 @@ router.post('/:id/cancel', requireRole('resident'), async (req, res) => {
   }
 
   // Any offer still waiting for an answer is now void
+  const pending = await Offer.find({ request: request._id, status: 'pending' });
   await Offer.updateMany({ request: request._id, status: 'pending' }, { status: 'expired' });
+  pending.forEach((offer) => notifyOfferExpired(offer, request));
+  notifyRequestUpdated(request);
   res.json({ request });
 });
 
@@ -152,6 +156,7 @@ router.post('/:id/status', requireRole('collector'), async (req, res) => {
       `This request cannot move to ${status} from its current status`
     );
   }
+  notifyRequestUpdated(request);
   res.json({ request });
 });
 
@@ -178,6 +183,7 @@ router.post('/:id/payment', requireRole('collector'), async (req, res) => {
       'Payment can only be recorded after collection, and only once'
     );
   }
+  notifyRequestUpdated(request);
   res.json({ request });
 });
 
@@ -199,10 +205,11 @@ router.post('/:id/confirm', requireRole('resident'), async (req, res) => {
       'You can only confirm a request after the collector marks it collected'
     );
   }
+  notifyRequestUpdated(request);
   res.json({ request });
 });
 
-// US-11: where is my collector? (polling for now; Socket.io comes later)
+// US-11: where is my collector? (the live feed is the collector:location socket event)
 router.get('/:id/tracking', requireRole('resident'), async (req, res) => {
   if (!mongoose.isValidObjectId(req.params.id)) {
     return res.status(404).json({ error: 'Request not found' });
