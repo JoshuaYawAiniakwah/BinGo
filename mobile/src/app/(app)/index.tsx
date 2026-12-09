@@ -2,10 +2,11 @@ import { useEffect, useState } from 'react';
 import { Text, View } from 'react-native';
 import { apiFetch } from '../../api/client';
 import { useAuth } from '../../auth/AuthContext';
+import { CollectorHome } from '../../collector/CollectorHome';
 import { useColors } from '../../theme';
 import { Button, Muted, Screen, Title } from '../../ui';
 
-export default function HomeScreen() {
+function ResidentHome() {
   const { user, token, logout } = useAuth();
   const colors = useColors();
   const [count, setCount] = useState<number | null>(null);
@@ -36,16 +37,20 @@ export default function HomeScreen() {
           padding: 16,
           gap: 4,
         }}>
-        <Text style={{ color: colors.muted }}>
-          {user.role === 'resident' ? 'Your pickup requests' : 'Your jobs'}
-        </Text>
+        <Text style={{ color: colors.muted }}>Your pickup requests</Text>
         <Text style={{ color: colors.text, fontSize: 28, fontWeight: '800' }}>
           {count === null ? '...' : count}
         </Text>
       </View>
 
-      <Muted>Requesting and accepting pickups comes next.</Muted>
+      <Muted>Requesting a pickup comes next.</Muted>
       <Button title="Log out" variant="secondary" onPress={logout} />
     </Screen>
   );
+}
+
+export default function HomeScreen() {
+  const { user } = useAuth();
+  if (!user) return null;
+  return user.role === 'collector' ? <CollectorHome /> : <ResidentHome />;
 }
