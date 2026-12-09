@@ -1,6 +1,7 @@
 import { Stack } from 'expo-router';
 import { ActivityIndicator, View } from 'react-native';
 import { AuthProvider, useAuth } from '../auth/AuthContext';
+import { SocketProvider } from '../realtime/SocketContext';
 import { useColors } from '../theme';
 import { SlowNotice } from '../ui';
 
@@ -43,7 +44,9 @@ function RootStack() {
 export default function RootLayout() {
   return (
     <AuthProvider>
-      <RootStack />
+      <SocketProvider>
+        <RootStack />
+      </SocketProvider>
     </AuthProvider>
   );
 }

@@ -14,7 +14,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useColors } from './theme';
 
 // A screen that avoids the keyboard and the notch
-export function Screen({ children }: { children: ReactNode }) {
+export function Screen({ children, top }: { children: ReactNode; top?: boolean }) {
   const colors = useColors();
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }}>
@@ -22,7 +22,12 @@ export function Screen({ children }: { children: ReactNode }) {
         style={{ flex: 1 }}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView
-          contentContainerStyle={{ flexGrow: 1, padding: 24, justifyContent: 'center', gap: 16 }}
+          contentContainerStyle={{
+            flexGrow: 1,
+            padding: 24,
+            justifyContent: top ? 'flex-start' : 'center',
+            gap: 16,
+          }}
           keyboardShouldPersistTaps="handled">
           {children}
         </ScrollView>
@@ -179,5 +184,23 @@ export function SlowNotice({ loading }: { loading: boolean }) {
     <Text style={{ color: colors.muted, textAlign: 'center' }}>
       Waking up the server. On the free plan this can take up to a minute.
     </Text>
+  );
+}
+
+// A bordered box that groups related information
+export function Card({ children }: { children: ReactNode }) {
+  const colors = useColors();
+  return (
+    <View
+      style={{
+        backgroundColor: colors.card,
+        borderColor: colors.border,
+        borderWidth: 1,
+        borderRadius: 12,
+        padding: 16,
+        gap: 8,
+      }}>
+      {children}
+    </View>
   );
 }
