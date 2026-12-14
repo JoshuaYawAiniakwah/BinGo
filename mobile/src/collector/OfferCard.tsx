@@ -1,13 +1,10 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Text, View } from 'react-native';
 import { formatPrice, LOAD_SIZE_LABELS, parseCedis } from '../format';
 import { useColors } from '../theme';
+import { useSecondsLeft } from '../useSecondsLeft';
 import { Button, Card, ErrorText, Field } from '../ui';
 import type { IncomingOffer } from './api';
-
-function secondsLeft(expiresAt: string): number {
-  return Math.max(0, Math.ceil((new Date(expiresAt).getTime() - Date.now()) / 1000));
-}
 
 export function OfferCard({
   offer,
@@ -23,16 +20,10 @@ export function OfferCard({
   onCounter: (price: number) => void;
 }) {
   const colors = useColors();
-  const [left, setLeft] = useState(() => secondsLeft(offer.expiresAt));
+  const left = useSecondsLeft(offer.expiresAt);
   const [countering, setCountering] = useState(false);
   const [amount, setAmount] = useState('');
   const [error, setError] = useState<string | null>(null);
-
-  // Counts down to when the offer lapses
-  useEffect(() => {
-    const timer = setInterval(() => setLeft(secondsLeft(offer.expiresAt)), 500);
-    return () => clearInterval(timer);
-  }, [offer.expiresAt]);
 
   const expired = left === 0;
   const disabled = busy || expired;

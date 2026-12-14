@@ -204,3 +204,49 @@ export function Card({ children }: { children: ReactNode }) {
     </View>
   );
 }
+
+// A vertical list where exactly one option is selected
+export function OptionList<T extends string>({
+  options,
+  value,
+  onChange,
+}: {
+  options: { label: string; hint?: string; value: T }[];
+  value: T;
+  onChange: (value: T) => void;
+}) {
+  const colors = useColors();
+  return (
+    <View style={{ gap: 8 }}>
+      {options.map((option) => {
+        const selected = option.value === value;
+        return (
+          <Pressable
+            key={option.value}
+            onPress={() => onChange(option.value)}
+            style={{
+              paddingVertical: 12,
+              paddingHorizontal: 14,
+              borderRadius: 10,
+              borderWidth: 1,
+              borderColor: selected ? colors.primary : colors.border,
+              backgroundColor: selected ? colors.primary : colors.card,
+            }}>
+            <Text
+              style={{
+                color: selected ? colors.onPrimary : colors.text,
+                fontWeight: '700',
+              }}>
+              {option.label}
+            </Text>
+            {option.hint ? (
+              <Text style={{ color: selected ? colors.onPrimary : colors.muted }}>
+                {option.hint}
+              </Text>
+            ) : null}
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+}
