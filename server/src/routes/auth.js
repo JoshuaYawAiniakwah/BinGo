@@ -7,8 +7,13 @@ const { requireAuth } = require('../middleware/auth');
 
 const router = express.Router();
 
+// Compared against when the phone number is unknown, so "no such account" takes as long as
+// "wrong password" and the response time does not reveal which accounts exist.
+const DUMMY_HASH = bcrypt.hashSync('not-a-real-password', 10);
+
 function signToken(user) {
   return jwt.sign({ id: user._id, role: user.role }, process.env.JWT_SECRET, {
+    algorithm: 'HS256',
     expiresIn: '7d',
   });
 }
@@ -41,8 +46,8 @@ router.post('/login', async (req, res) => {
   const { phone, password } = parsed.data;
 
   const user = await User.findOne({ phone });
-  const ok = user && (await bcrypt.compare(password, user.passwordHash));
-  if (!ok) {
+  const matches = await bcrypt.compare(password, user ? user.passwordHash : DUMMY_HASH);
+  if (!user || !matches) {
     return res.status(401).json({ error: 'Invalid phone number or password' });
   }
   res.json({ token: signToken(user), user: publicUser(user) });
