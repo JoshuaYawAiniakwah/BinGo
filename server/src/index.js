@@ -8,7 +8,21 @@ const { sweepExpiredOffers } = require('./services/dispatch');
 const PORT = process.env.PORT || 4000;
 const SWEEP_INTERVAL_MS = 5000;
 
+// Refuse to start with missing or weak settings, instead of failing in odd ways later
+function checkEnvironment() {
+  const missing = ['MONGODB_URI', 'JWT_SECRET'].filter((name) => !process.env[name]);
+  if (missing.length > 0) {
+    console.error(`Missing environment variables: ${missing.join(', ')}`);
+    process.exit(1);
+  }
+  if (process.env.NODE_ENV === 'production' && process.env.JWT_SECRET.length < 32) {
+    console.error('JWT_SECRET must be at least 32 characters in production.');
+    process.exit(1);
+  }
+}
+
 async function start() {
+  checkEnvironment();
   await connectDB(process.env.MONGODB_URI);
 
   // Express and Socket.io share one HTTP server

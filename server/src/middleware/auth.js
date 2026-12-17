@@ -6,7 +6,8 @@ function requireAuth(req, res, next) {
     return res.status(401).json({ error: 'Not authenticated' });
   }
   try {
-    req.user = jwt.verify(token, process.env.JWT_SECRET); // { id, role }
+    // Only accept the algorithm we sign with, so a token cannot choose its own
+    req.user = jwt.verify(token, process.env.JWT_SECRET, { algorithms: ['HS256'] }); // { id, role }
     next();
   } catch {
     res.status(401).json({ error: 'Invalid or expired token' });
