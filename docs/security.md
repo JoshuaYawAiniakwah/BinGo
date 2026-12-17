@@ -31,6 +31,7 @@ Many phones on a mobile network can share one public address, so the limits are 
 ## Running behind a proxy
 
 On a host like Render, requests arrive through proxies, and the real client address is in the `X-Forwarded-For` header. The `TRUST_PROXY` setting tells Express how many proxies to trust. If it is too low, every client looks like the proxy and the rate limits become shared by everyone. If it is too high, clients could fake their address.
+**Result for the live deployment:** on Render, requests pass through three proxies, so the service runs with `TRUST_PROXY=3`. This was verified with the check above: with 1, the server saw an internal Render address (so every client would have shared one rate limit), and with 3 it sees the real client address. If the hosting changes, repeat the check.
 
 To find the right number:
 
