@@ -63,6 +63,7 @@ function createApp(options = {}) {
   app.use('/collectors', require('./routes/collectors'));
   app.use('/requests', require('./routes/requests'));
   app.use('/offers', require('./routes/offers'));
+  app.use('/history', require('./routes/history'));
 
   app.get('/health', (req, res) => {
     res.json({ status: 'ok' });

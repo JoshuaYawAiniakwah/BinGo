@@ -1,3 +1,4 @@
+import { useRouter } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, Switch, Text, View } from 'react-native';
 import { useAuth } from '../auth/AuthContext';
@@ -31,6 +32,7 @@ function upsert(list: IncomingOffer[], offer: IncomingOffer): IncomingOffer[] {
 export function CollectorHome() {
   const { user, token, logout } = useAuth();
   const colors = useColors();
+  const router = useRouter();
   const { online, coords, busy, error, goOnline, goOffline } = useLocationSharing(token);
   const [offers, setOffers] = useState<IncomingOffer[]>([]);
   const [job, setJob] = useState<Job | null>(null);
@@ -162,6 +164,7 @@ export function CollectorHome() {
         )
       ) : null}
 
+      <Button title="Past pickups" variant="secondary" onPress={() => router.push('/history')} />
       <Button title="Log out" variant="secondary" onPress={logout} />
     </Screen>
   );
