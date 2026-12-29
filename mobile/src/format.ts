@@ -25,4 +25,15 @@ export const STATUS_LABELS: Partial<Record<JobStatus, string>> = {
   arrived: 'Arrived',
   collected: 'Collected',
   completed: 'Completed',
+  cancelled: 'Cancelled',
+  no_collectors_found: 'No collector found',
 };
+
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+// "28 Dec 2026"
+export function formatDate(iso: string): string {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return '';
+  return `${date.getDate()} ${MONTHS[date.getMonth()]} ${date.getFullYear()}`;
+}

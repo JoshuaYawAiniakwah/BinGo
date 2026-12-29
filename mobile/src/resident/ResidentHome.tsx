@@ -1,3 +1,4 @@
+import { useRouter } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, View } from 'react-native';
 import { useAuth } from '../auth/AuthContext';
@@ -28,6 +29,7 @@ const NO_COLLECTORS = 'No collector is available near you right now. Please try 
 export function ResidentHome() {
   const { user, token, logout } = useAuth();
   const colors = useColors();
+  const router = useRouter();
   // undefined means "still loading"
   const [active, setActive] = useState<ActiveRequest | null | undefined>(undefined);
   const [counter, setCounter] = useState<PendingCounter | null>(null);
@@ -174,6 +176,7 @@ export function ResidentHome() {
         <RequestForm busy={working} onSubmit={submitRequest} />
       )}
 
+      <Button title="Past pickups" variant="secondary" onPress={() => router.push('/history')} />
       <Button title="Log out" variant="secondary" onPress={logout} />
     </Screen>
   );
